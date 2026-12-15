@@ -1,4 +1,4 @@
-from fleet import print_vehicle_types, get_vehicle_count
+from fleet.fleet_module import print_vehicle_types, get_vehicle_count
 
 if __name__ == "__main__":
 
