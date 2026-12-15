@@ -31,6 +31,7 @@ vehicles = {
     }
 }
 
+
 def print_vehicle_types():
     '''Prints the available vehicle types'''
     print('Welcome to the fleet data set. We have data for these vehicle types:')
@@ -44,3 +45,34 @@ def get_vehicle_count(vehicle_type, area, category, euro_standard):
         print(f"There are {count} {vehicle_type} vehicles in {area} (Category: {category}, Euro std: {euro_standard}).")
     except KeyError:
         print("Sadly, we don't have data for that specific combination.")
+
+
+def get_top_vehicle_counts_by_euro_limit(vehicle_type, max_euro_standard, top_n):
+    if vehicle_type not in vehicles:
+        print(f"Vehicle type '{vehicle_type}' not found.")
+        return
+
+    max_euro_num = int(str(max_euro_standard)[0])
+    matching_records = []
+
+
+    for area, categories in vehicles[vehicle_type].items():
+        for category, euro_standards in categories.items():
+            for euro_label, count in euro_standards.items():
+                
+                euro_num = int(euro_label[0])
+                
+                if euro_num <= max_euro_num:
+                    matching_records.append({
+                        "count": count,
+                        "area": area,
+                        "category": category,
+                        "euro_std": euro_label})
+
+    matching_records.sort(key=lambda record: record["count"], reverse=True)
+
+    for record in matching_records[:top_n]:
+        print(
+            f"There are {record['count']} {vehicle_type} vehicles in {record['area']} "
+            f"(category: {record['category']}, Euro std: EURO {record['euro_std']}).")
+
