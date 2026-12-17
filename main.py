@@ -5,7 +5,7 @@ from fleet.fleet_module import get_top_vehicle_counts_by_euro_limit
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Query top vehicle counts by type and emission standard."
+        description="Query top vehicle counts by type and emission standard from the national fleet data set."
     )
     parser.add_argument(
         "--top",
