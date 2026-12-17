@@ -1,0 +1,1 @@
+"""Object-oriented fleet registry for CSV vehicle data."""
