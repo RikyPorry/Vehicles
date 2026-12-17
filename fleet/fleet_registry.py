@@ -1,5 +1,7 @@
 """Object-oriented fleet registry for CSV vehicle data."""
 
+import csv
+
 
 class Vehicle:
     """Represent a vehicle record from the fleet data set."""
@@ -85,3 +87,55 @@ class Bus(Vehicle):
             f"Use Type: {self.get_use_type()}, "
             f"Euro Std: {self.get_euro_standard()}"
         )
+
+
+class FleetRegistry:
+    """Store and load vehicle records from CSV files."""
+
+    def __init__(self):
+        """Initialize an empty vehicle registry."""
+        self.vehicles = []
+
+    def add_vehicle(self, vehicle):
+        """Add a vehicle record to the registry."""
+        self.vehicles.append(vehicle)
+
+    @classmethod
+    def load_from_csv(cls, moto_path="moto.csv", bus_path="bus.csv"):
+        """Load motorcycle and bus records from CSV files."""
+        registry = cls()
+        files = [
+            (moto_path, "FASCIA", Moto),
+            (bus_path, "USO", Bus),
+        ]
+
+        for path, category_column, vehicle_class in files:
+            with open(path, newline="", encoding="utf-8") as csv_file:
+                reader = csv.DictReader(csv_file)
+
+                for row in reader:
+                    clean_row = {
+                        key.strip(): value.strip()
+                        for key, value in row.items()
+                        if key is not None and value is not None
+                    }
+
+                    area = clean_row["AREA GEOGRAFICA"]
+                    category = clean_row[category_column]
+
+                    for column, value in clean_row.items():
+                        if not column.startswith("EURO "):
+                            continue
+                        if value == "":
+                            continue
+
+                        euro_standard = column.removeprefix("EURO ").strip()
+                        vehicle = vehicle_class(
+                            area,
+                            euro_standard,
+                            int(value),
+                            category,
+                        )
+                        registry.add_vehicle(vehicle)
+
+        return registry
