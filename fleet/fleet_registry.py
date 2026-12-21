@@ -159,3 +159,33 @@ class FleetRegistry:
     def validate_euro(self, vehicle_type, euro_str):
         """Return whether the Euro standard is valid for this vehicle type."""
         return euro_str in self.get_valid_euros(vehicle_type)
+
+    def get_top_vehicle_counts_by_euro_limit(
+        self, vehicle_type, top_n, max_euro_standard
+    ):
+        """Return top vehicle records by type and maximum Euro standard."""
+        if vehicle_type == "moto":
+            vehicle_class = Moto
+        elif vehicle_type == "bus":
+            vehicle_class = Bus
+        else:
+            return []
+
+        valid_euros = self.get_valid_euros(vehicle_type)
+        max_index = valid_euros.index(max_euro_standard)
+
+        matching_vehicles = []
+        for vehicle in self.vehicles:
+            if not isinstance(vehicle, vehicle_class):
+                continue
+
+            euro_index = valid_euros.index(vehicle.get_euro_standard())
+            if euro_index <= max_index:
+                matching_vehicles.append(vehicle)
+
+        matching_vehicles.sort(
+            key=lambda vehicle: vehicle.get_count(),
+            reverse=True,
+        )
+
+        return matching_vehicles[:top_n]

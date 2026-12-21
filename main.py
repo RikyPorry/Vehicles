@@ -39,3 +39,9 @@ if __name__ == "__main__":
             f"Invalid Euro standard '{args.max_euro_standard}' for {args.type}. "
             f"Valid standards: {valid_euros}."
         )
+
+    results = registry.get_top_vehicle_counts_by_euro_limit(
+        args.type,
+        args.top,
+        args.max_euro_standard,
+    )
