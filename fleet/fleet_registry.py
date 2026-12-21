@@ -139,3 +139,21 @@ class FleetRegistry:
                         registry.add_vehicle(vehicle)
 
         return registry
+
+    def get_valid_euros(self, vehicle_type):
+        if vehicle_type == "moto":
+            vehicle_class = Moto
+        elif vehicle_type == "bus":
+            vehicle_class = Bus
+        else:
+            return set()
+
+        valid_euros = set()
+        for vehicle in self.vehicles:
+            if isinstance(vehicle, vehicle_class):
+                valid_euros.add(vehicle.get_euro_standard())
+
+        return valid_euros
+
+    def validate_euro(self, vehicle_type, euro_str):
+        return euro_str in self.get_valid_euros(vehicle_type)
