@@ -26,7 +26,6 @@ if __name__ == "__main__":
         type=str,
         required=True,
         help="Maximum Euro standard (e.g., 3 for moto or 6B for bus).",
-        
     )
     args = parser.parse_args()
     if args.top <= 0:
