@@ -1,11 +1,11 @@
+"""Command-line interface for querying the vehicle fleet registry."""
+
 import argparse
 
 from fleet.fleet_registry import FleetRegistry
 
 
-
 if __name__ == "__main__":
-    registry = FleetRegistry.load_from_csv()
     parser = argparse.ArgumentParser(
         description="Query top vehicle counts by type and emission standard from the national fleet data set."
     )
@@ -25,16 +25,18 @@ if __name__ == "__main__":
         "--max_euro_standard",
         type=str,
         required=True,
-         help="Maximum Euro standard (e.g., 3 for moto or 6B for bus).",
+        help="Maximum Euro standard (e.g., 3 for moto or 6B for bus).",
         
     )
-
     args = parser.parse_args()
+    if args.top <= 0:
+        parser.error("--top must be a positive integer.")
+
+    registry = FleetRegistry.load_from_csv()
+
     if not registry.validate_euro(args.type, args.max_euro_standard):
         valid_euros = ", ".join(registry.get_valid_euros(args.type))
         parser.error(
             f"Invalid Euro standard '{args.max_euro_standard}' for {args.type}. "
             f"Valid standards: {valid_euros}."
-        )    
-
-   
+        )
