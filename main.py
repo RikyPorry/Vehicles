@@ -45,3 +45,6 @@ if __name__ == "__main__":
         args.top,
         args.max_euro_standard,
     )
+
+    if not results:
+        print("No matching records found.")
