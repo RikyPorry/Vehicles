@@ -141,19 +141,21 @@ class FleetRegistry:
         return registry
 
     def get_valid_euros(self, vehicle_type):
+        """Return the sorted Euro standards for the selected vehicle type."""
         if vehicle_type == "moto":
             vehicle_class = Moto
         elif vehicle_type == "bus":
             vehicle_class = Bus
         else:
-            return set()
+            return []
 
         valid_euros = set()
         for vehicle in self.vehicles:
             if isinstance(vehicle, vehicle_class):
                 valid_euros.add(vehicle.get_euro_standard())
 
-        return valid_euros
+        return sorted(valid_euros)
 
     def validate_euro(self, vehicle_type, euro_str):
+        """Return whether the Euro standard is valid for this vehicle type."""
         return euro_str in self.get_valid_euros(vehicle_type)

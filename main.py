@@ -25,12 +25,13 @@ if __name__ == "__main__":
         "--max_euro_standard",
         type=str,
         required=True,
-        help="Maximum Euro emission standard upper limit (e.g., 0, 1)",
+         help="Maximum Euro standard (e.g., 3 for moto or 6B for bus).",
+        
     )
 
     args = parser.parse_args()
     if not registry.validate_euro(args.type, args.max_euro_standard):
-        valid_euros = ", ".join(sorted(registry.get_valid_euros(args.type)))
+        valid_euros = ", ".join(registry.get_valid_euros(args.type))
         parser.error(
             f"Invalid Euro standard '{args.max_euro_standard}' for {args.type}. "
             f"Valid standards: {valid_euros}."
