@@ -48,3 +48,6 @@ if __name__ == "__main__":
 
     if not results:
         print("No matching records found.")
+    else:
+        for record in results:
+            print(record)
