@@ -1,12 +1,14 @@
 """Unit tests for FleetRegistry CSV loading."""
 
 import os
+import subprocess
+import sys
 import unittest
 
-from fleet.fleet_registry import Bus, FleetRegistry, Moto
+from fleet.fleet_registry import Bus, FleetRegistry, Moto, Vehicle
 
 
-class TestFleetRegistryCsvLoading(unittest.TestCase):
+class TestFleetRegistryModule(unittest.TestCase):
     """Tests for FleetRegistry and CSV loading."""
 
     def setUp(self):
@@ -200,6 +202,147 @@ class TestEuroValidationAndQuery(unittest.TestCase):
         )
 
         self.assertEqual(results, [])
+
+
+class TestVehicleClasses(unittest.TestCase):
+    """Smoke tests for Vehicle, Moto and Bus classes."""
+
+    def test_vehicle_getters_and_setters(self):
+        """Vehicle stores attributes and setters update them."""
+        vehicle = Vehicle("AREA A", "0", 100)
+
+        self.assertEqual(vehicle.get_area(), "AREA A")
+        self.assertEqual(vehicle.get_euro_standard(), "0")
+        self.assertEqual(vehicle.get_count(), 100)
+
+        vehicle.set_area("AREA B")
+        vehicle.set_euro_standard("3")
+        vehicle.set_count(200)
+
+        self.assertEqual(vehicle.get_area(), "AREA B")
+        self.assertEqual(vehicle.get_euro_standard(), "3")
+        self.assertEqual(vehicle.get_count(), 200)
+
+    def test_moto_smoke_and_str(self):
+        """Moto inherits from Vehicle and prints guide format."""
+        moto = Moto(
+            "ITALIA NORD-OCCIDENTALE",
+            "0",
+            198580,
+            "Fino a 125",
+        )
+
+        self.assertIsInstance(moto, Vehicle)
+        self.assertEqual(moto.get_engine_size(), "Fino a 125")
+        self.assertEqual(
+            str(moto),
+            "Count: 198580, Type: Moto, Area: ITALIA NORD-OCCIDENTALE, "
+            "Engine Size: Fino a 125, Euro Std: 0",
+        )
+
+    def test_bus_smoke_and_str(self):
+        """Bus inherits from Vehicle and prints guide format."""
+        bus = Bus(
+            "ITALIA NORD-OCCIDENTALE",
+            "5",
+            3047,
+            "Pubblico",
+        )
+
+        self.assertIsInstance(bus, Vehicle)
+        self.assertEqual(bus.get_use_type(), "Pubblico")
+        self.assertEqual(
+            str(bus),
+            "Count: 3047, Type: Bus, Area: ITALIA NORD-OCCIDENTALE, "
+            "Use Type: Pubblico, Euro Std: 5",
+        )
+
+
+class TestCommandLineInterface(unittest.TestCase):
+    """Tests for main.py command-line interface."""
+
+    def run_cli(self, *args):
+        """Run main.py with given arguments and capture output."""
+        return subprocess.run(
+            [sys.executable, "main.py", *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_cli_moto_example(self):
+        """Moto CLI example prints expected top records."""
+        result = self.run_cli(
+            "--top", "3",
+            "--type", "moto",
+            "--max_euro_standard", "3",
+        )
+
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Count: 209070", result.stdout)
+        self.assertIn("Count: 198580", result.stdout)
+        self.assertIn("Count: 178233", result.stdout)
+
+    def test_cli_bus_example(self):
+        """Bus CLI example prints expected top records."""
+        result = self.run_cli(
+            "--top", "3",
+            "--type", "bus",
+            "--max_euro_standard", "6B",
+        )
+
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("Count: 3047", result.stdout)
+        self.assertIn("Count: 2719", result.stdout)
+        self.assertIn("Count: 2505", result.stdout)
+
+    def test_cli_missing_required_argument(self):
+        """Missing required CLI argument gives clean error."""
+        result = self.run_cli(
+            "--type", "moto",
+            "--max_euro_standard", "3",
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--top", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_invalid_type(self):
+        """Invalid vehicle type gives clean argparse error."""
+        result = self.run_cli(
+            "--top", "3",
+            "--type", "auto",
+            "--max_euro_standard", "3",
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid choice", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_top_must_be_positive(self):
+        """CLI rejects zero top value with clean error."""
+        result = self.run_cli(
+            "--top", "0",
+            "--type", "moto",
+            "--max_euro_standard", "3",
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--top must be a positive integer", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_invalid_euro_standard(self):
+        """Invalid Euro standard gives clean error with valid values."""
+        result = self.run_cli(
+            "--top", "3",
+            "--type", "moto",
+            "--max_euro_standard", "99",
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid Euro standard '99'", result.stderr)
+        self.assertIn("Valid standards:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":
