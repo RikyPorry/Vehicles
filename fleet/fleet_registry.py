@@ -172,6 +172,9 @@ class FleetRegistry:
             return []
 
         valid_euros = self.get_valid_euros(vehicle_type)
+        if max_euro_standard not in valid_euros:
+            return []
+
         max_index = valid_euros.index(max_euro_standard)
 
         matching_vehicles = []

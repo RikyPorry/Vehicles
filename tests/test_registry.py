@@ -101,5 +101,106 @@ class TestFleetRegistryCsvLoading(unittest.TestCase):
         self.assertEqual(len(buses), 217)
 
 
+class TestEuroValidationAndQuery(unittest.TestCase):
+    """Tests for Euro validation and registry query."""
+
+    def setUp(self):
+        """Create a controlled registry with known records."""
+        self.registry = FleetRegistry()
+        self.registry.add_vehicle(Moto("AREA A", "0", 100, "Fino a 125"))
+        self.registry.add_vehicle(Moto("AREA B", "1", 10, "Fino a 125"))
+        self.registry.add_vehicle(Moto("AREA C", "2", 200, "251 - 750"))
+        self.registry.add_vehicle(Moto("AREA D", "3", 300, "251 - 750"))
+        self.registry.add_vehicle(Moto("AREA E", "4", 20, "251 - 750"))
+        self.registry.add_vehicle(Moto("AREA F", "5", 999, "251 - 750"))
+        self.registry.add_vehicle(Bus("AREA A", "0", 10, "Pubblico"))
+        self.registry.add_vehicle(Bus("AREA B", "5B", 20, "Pubblico"))
+        self.registry.add_vehicle(Bus("AREA C", "6B", 30, "Pubblico"))
+        self.registry.add_vehicle(Bus("AREA D", "6E", 999, "Pubblico"))
+
+    def test_get_valid_euros_from_real_data(self):
+        """Valid Euro standards are read dynamically for each type."""
+        registry = FleetRegistry.load_from_csv()
+
+        self.assertEqual(
+            registry.get_valid_euros("moto"),
+            ["0", "1", "2", "3", "4", "5"],
+        )
+        self.assertEqual(
+            registry.get_valid_euros("bus"),
+            ["0", "1", "2", "3", "4", "5", "5B", "6", "6B", "6C", "6D", "6E"],
+        )
+
+    def test_validate_euro_accepts_and_rejects(self):
+        """Validation accepts existing standards and rejects others."""
+        registry = FleetRegistry.load_from_csv()
+
+        self.assertTrue(registry.validate_euro("moto", "3"))
+        self.assertTrue(registry.validate_euro("bus", "6B"))
+        self.assertFalse(registry.validate_euro("moto", "6B"))
+        self.assertFalse(registry.validate_euro("moto", "99"))
+
+    def test_query_filters_sorts_and_limits(self):
+        """Query filters by Euro limit, sorts descending, limits top N."""
+        results = self.registry.get_top_vehicle_counts_by_euro_limit(
+            "moto",
+            3,
+            "3",
+        )
+
+        self.assertEqual(
+            [record.get_count() for record in results],
+            [300, 200, 100],
+        )
+
+    def test_query_bus_euro_limit(self):
+        """Bus query includes 6B records and excludes higher standards."""
+        results = self.registry.get_top_vehicle_counts_by_euro_limit(
+            "bus",
+            2,
+            "6B",
+        )
+
+        self.assertEqual(
+            [record.get_count() for record in results],
+            [30, 20],
+        )
+
+    def test_query_top_greater_than_available(self):
+        """Asking for more records than available does not error."""
+        results = self.registry.get_top_vehicle_counts_by_euro_limit(
+            "moto",
+            10,
+            "0",
+        )
+
+        self.assertEqual(
+            [record.get_count() for record in results],
+            [100],
+        )
+
+    def test_query_invalid_euro_returns_empty_list(self):
+        """Direct query with invalid Euro standard returns no records."""
+        results = self.registry.get_top_vehicle_counts_by_euro_limit(
+            "moto",
+            3,
+            "99",
+        )
+
+        self.assertEqual(results, [])
+
+    def test_query_empty_registry_returns_empty_list(self):
+        """Query on empty registry returns no records."""
+        registry = FleetRegistry()
+
+        results = registry.get_top_vehicle_counts_by_euro_limit(
+            "moto",
+            3,
+            "3",
+        )
+
+        self.assertEqual(results, [])
+
+
 if __name__ == "__main__":
     unittest.main()
